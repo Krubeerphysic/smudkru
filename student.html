@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>ดูคะแนน</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f5f6f8;--card:#fff;--ink:#1f2933;--muted:#6b7785;--line:#e3e7ec;--brand:#2f6fdf;--brand-soft:#e8f0fd;
+    --ok:#1f9d55;--ok-soft:#e5f6ec;--bad:#d64545;--bad-soft:#fbe9e9;--nowc:48px}
+  *{box-sizing:border-box}
+  html,body{margin:0;max-width:100%;overflow-x:hidden}
+  body{font-family:'Sarabun',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.4}
+  button,input{font:inherit}
+  [hidden]{display:none !important}
+  .wrap{max-width:1100px;margin:0 auto;padding:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+  h1{margin:0 0 2px;font-size:21px;line-height:1.25;overflow-wrap:anywhere}
+  .sub{color:var(--muted);font-size:15px;overflow-wrap:anywhere}
+  .upd{color:var(--muted);font-size:13px;margin-top:6px}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .bar input[type=search]{flex:1 1 180px;min-width:0;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:9px 14px;cursor:pointer;white-space:nowrap}
+  .btn:hover{background:#f0f3f7}
+  .btn.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand);font-weight:600}
+  .btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+  .cnt{color:var(--muted);font-size:13px;margin-top:8px}
+  .tw{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;-webkit-overflow-scrolling:touch}
+  table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap;background:#fff}
+  thead th{background:#f3f6fa;font-weight:600;position:sticky;top:0;z-index:1;vertical-align:bottom}
+  th small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+  th.t{max-width:140px;white-space:normal;overflow-wrap:anywhere;min-width:84px}
+  .c1,.c2{position:sticky;z-index:2}
+  .c1{left:0;width:var(--nowc);min-width:var(--nowc);max-width:var(--nowc);padding-left:6px;padding-right:6px}
+  .c2{left:var(--nowc);text-align:left;min-width:130px;max-width:190px;white-space:normal;overflow-wrap:anywhere;border-right:2px solid var(--line)}
+  thead .c1,thead .c2{z-index:3;background:#f3f6fa}
+  tbody tr{cursor:pointer}
+  tbody tr:hover td{background:#f7faff}
+  td.miss{padding:6px}
+  .tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:13px;font-weight:600}
+  .tag.bad{background:var(--bad-soft);color:#9b2c2c}
+  .tag.ok{background:var(--ok-soft);color:#14633a}
+  .tot{font-weight:600}
+  .msg{text-align:center;padding:28px 16px}
+  .msg .big{font-size:20px;font-weight:700;margin-bottom:6px}
+  .msg.bad .big{color:#9b2c2c}
+  .spin{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;margin:0 auto 10px;animation:sp 0.9s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .ov{position:fixed;inset:0;background:rgba(20,30,45,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+  .sheet{background:#fff;width:min(520px,100%);max-height:86vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 18px 20px}
+  @media(min-width:600px){.ov{align-items:center}.sheet{border-radius:16px}}
+  .sheet h2{margin:0;font-size:19px;overflow-wrap:anywhere}
+  .sheet ul{list-style:none;margin:10px 0;padding:0}
+  .sheet li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+  .sheet li span:first-child{overflow-wrap:anywhere;min-width:0}
+  .sheet .sum{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .sheet .sum div{flex:1 1 100px;background:#f3f6fa;border-radius:10px;padding:8px 10px;text-align:center}
+  .sheet .sum b{display:block;font-size:20px}
+  .sheet .sum small{color:var(--muted)}
+  .foot{text-align:center;color:var(--muted);font-size:12px;margin:14px 0 6px}
+  @media(max-width:480px){.wrap{padding:8px}h1{font-size:19px}th,td{padding:7px 8px}.c2{min-width:116px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="head" class="card" hidden></div>
+  <div id="tools" class="card" hidden>
+    <div class="bar">
+      <input type="search" id="q" placeholder="ค้นหาชื่อ หรือเลขที่" aria-label="ค้นหาชื่อหรือเลขที่" autocomplete="off">
+      <button class="btn" id="fMiss" aria-pressed="false">เฉพาะคนที่มีงานค้าง</button>
+      <button class="btn" id="rf">🔄 รีเฟรช</button>
+    </div>
+    <div class="cnt" id="cnt"></div>
+  </div>
+  <div id="main"></div>
+  <div class="foot">แตะที่ชื่อเพื่อดูสรุปรายคน · ถ้าคะแนนไม่ตรง ให้แจ้งครูผู้สอน</div>
+</div>
+<div id="sheetRoot"></div>
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbyrohqSrm6wdF2zIF8qSyMdsWVpruwdHIC2cNf4LvMr6q8tmbVFdTvjv2VsnO_hx9ONQg/exec';
+const TOKEN_RE = /^[A-Za-z0-9_-]{22,64}$/;
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => String(Math.round(Number(n) * 100) / 100);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let token = '', data = null, onlyMiss = false, loading = false;
+
+function getToken(){
+  const m = /(?:^|[#&])t=([^&]*)/.exec(location.hash || '');
+  let t = ''; try { t = m ? decodeURIComponent(m[1]) : ''; } catch (e) {}
+  return TOKEN_RE.test(t) ? t : '';
+}
+function showMsg(kind, big, small, retry){
+  $('#head').hidden = !data; $('#tools').hidden = !data;
+  $('#main').innerHTML = `<div class="card msg ${kind === 'bad' ? 'bad' : ''}">${kind === 'load' ? '<div class="spin"></div>' : ''}
+    <div class="big">${esc(big)}</div>${small ? `<div class="sub">${esc(small)}</div>` : ''}
+    ${retry ? '<div style="margin-top:12px"><button class="btn pri" id="retry">ลองใหม่</button></div>' : ''}</div>`;
+  if (retry) $('#retry').onclick = load;
+}
+// POST แบบ text/plain ไม่ส่งคุกกี้ (ไม่มี preflight) ; ล้มเหลวด้านเครือข่ายลองซ้ำ 1 ครั้ง ; ช้าเกิน 25 วินาทีตัดจบ
+async function callServer(){
+  const body = JSON.stringify({ op: 'studentView', args: [token] });
+  for (let attempt = 0; ; attempt++){
+    const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = setTimeout(() => ac && ac.abort(), 25000);
+    let text;
+    try {
+      const res = await fetch(API_URL, { method: 'POST', body, redirect: 'follow', credentials: 'omit', signal: ac ? ac.signal : undefined });
+      text = await res.text();
+    } catch (e){
+      clearTimeout(tm);
+      if (attempt === 0){ await sleep(1200); continue; }
+      const err = new Error(ac && ac.signal.aborted ? 'เซิร์ฟเวอร์ตอบช้าเกินไป' : 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้'); err.net = true; throw err;
+    }
+    clearTimeout(tm);
+    let j = null; try { j = JSON.parse(text); } catch (e) {}
+    if (!j || typeof j !== 'object' || typeof j.ok !== 'boolean'){ const err = new Error('เซิร์ฟเวอร์ตอบกลับผิดรูปแบบ'); err.net = true; throw err; }
+    if (!j.ok){ const err = new Error(String(j.error || 'เกิดข้อผิดพลาด')); err.server = true; throw err; }
+    return j.value;
+  }
+}
+async function load(){
+  if (loading) return;
+  loading = true;
+  const slow = setTimeout(() => { if (loading && !data) showMsg('load', 'กำลังโหลดคะแนน…', 'อาจใช้เวลาสักครู่ (เซิร์ฟเวอร์กำลังเตรียมข้อมูล)'); }, 4000);
+  if (!data) showMsg('load', 'กำลังโหลดคะแนน…', '');
+  else $('#rf').textContent = '⏳ กำลังโหลด…';
+  try {
+    const v = await callServer();
+    if (!v || !Array.isArray(v.rows) || !Array.isArray(v.tasks)) throw Object.assign(new Error('ข้อมูลที่ได้รับไม่ถูกต้อง'), { net: true });
+    data = v; render();
+  } catch (e){
+    if (e.server) { data = null; showMsg('bad', /ปิดหรือไม่ถูกต้อง/.test(e.message) ? 'ลิงก์นี้ถูกปิดหรือไม่ถูกต้อง' : e.message, /ปิดหรือไม่ถูกต้อง/.test(e.message) ? 'ขอ QR ใหม่จากครูผู้สอน' : 'ลองใหม่อีกครั้ง หรือแจ้งครูผู้สอน', !/ปิดหรือไม่ถูกต้อง/.test(e.message)); }
+    else if (data) { $('#cnt').textContent = (e.message || 'โหลดไม่สำเร็จ') + ' — แสดงข้อมูลที่โหลดไว้ก่อนหน้า'; }
+    else showMsg('bad', 'โหลดคะแนนไม่สำเร็จ', (e.message || 'เกิดข้อผิดพลาด') + ' — ตรวจอินเทอร์เน็ตแล้วกด "ลองใหม่"', true);
+  } finally { clearTimeout(slow); loading = false; $('#rf').textContent = '🔄 รีเฟรช'; }
+}
+function fmtTime(iso){
+  const d = new Date(iso); if (isNaN(d)) return '';
+  try { return d.toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return d.toISOString().slice(0, 16).replace('T', ' '); }
+}
+function render(){
+  const d = data;
+  document.title = 'คะแนน ' + (d.subject || '') + ' ' + (d.room || '');
+  $('#head').hidden = false; $('#tools').hidden = false;
+  $('#head').innerHTML = `<h1>${esc(d.subject)}${d.code ? ' <span class="sub">(' + esc(d.code) + ')</span>' : ''}</h1>
+    <div class="sub">ห้อง ${esc(d.room)} · ${esc(d.termName)}${d.teacher ? ' · ผู้สอน ' + esc(d.teacher) : ''}</div>
+    <div class="upd">อัปเดตล่าสุด ${esc(fmtTime(d.updated))}</div>`;
+  drawTable();
+}
+function matches(r, q){
+  if (!q) return true;
+  return String(r.name).toLowerCase().indexOf(q) >= 0 || String(r.no) === q;
+}
+function drawTable(){
+  const d = data; if (!d) return;
+  const q = $('#q').value.trim().toLowerCase();
+  const rows = d.rows.filter(r => matches(r, q) && (!onlyMiss || r.missing > 0));
+  $('#cnt').textContent = `แสดง ${rows.length} จาก ${d.rows.length} คน`;
+  $('#fMiss').classList.toggle('on', onlyMiss); $('#fMiss').setAttribute('aria-pressed', String(onlyMiss));
+  if (!d.tasks.length){ $('#main').innerHTML = '<div class="card msg"><div class="big">ยังไม่มีงานที่เปิดให้ดู</div><div class="sub">ครูยังไม่ได้เลือกงานที่จะแสดง</div></div>'; return; }
+  if (!d.rows.length){ $('#main').innerHTML = '<div class="card msg"><div class="big">ยังไม่มีรายชื่อนักเรียนในห้องนี้</div></div>'; return; }
+  const head = `<tr><th class="c1">เลขที่</th><th class="c2">ชื่อ-สกุล</th>${d.tasks.map(t => `<th class="t">${esc(t.name)}<small>เต็ม ${esc(fmt(t.max))}</small></th>`).join('')}
+    <th>รวม<small>เต็ม ${esc(fmt(d.maxTotal))}</small></th><th>ค้าง<small>(ชิ้น)</small></th></tr>`;
+  const body = rows.map(r => `<tr data-no="${esc(r.no)}" data-i="${d.rows.indexOf(r)}"><td class="c1">${esc(r.no)}</td><td class="c2">${esc(r.name)}</td>
+    ${r.scores.map(v => v === null || v === undefined ? '<td class="miss"><span class="tag bad">ยังไม่ส่ง</span></td>' : `<td>${esc(fmt(v))}</td>`).join('')}
+    <td class="tot">${esc(fmt(r.total))}/${esc(fmt(d.maxTotal))}</td>
+    <td>${r.missing > 0 ? `<span class="tag bad">${esc(r.missing)}</span>` : '<span class="tag ok" title="ไม่มีงานค้าง" aria-label="ไม่มีงานค้าง">✓</span>'}</td></tr>`).join('');
+  $('#main').innerHTML = `<div class="tw"><table><thead>${head}</thead><tbody>${body || `<tr><td colspan="${d.tasks.length + 4}" style="padding:22px;color:#6b7785;cursor:default">ไม่พบรายการที่ตรงกับที่ค้นหา</td></tr>`}</tbody></table></div>`;
+  document.querySelectorAll('#main tbody tr[data-i]').forEach(tr => tr.onclick = () => openCard(d.rows[+tr.dataset.i]));
+}
+function openCard(r){
+  if (!r) return;
+  const d = data, miss = d.tasks.filter((t, i) => r.scores[i] === null || r.scores[i] === undefined);
+  $('#sheetRoot').innerHTML = `<div class="ov" id="ov"><div class="sheet" role="dialog" aria-modal="true" aria-label="สรุปคะแนนรายคน">
+    <h2>เลขที่ ${esc(r.no)} · ${esc(r.name)}</h2>
+    <div class="sum"><div><b>${esc(fmt(r.total))}/${esc(fmt(d.maxTotal))}</b><small>คะแนนรวม</small></div>
+      <div><b>${r.missing > 0 ? esc(r.missing) + ' ชิ้น' : '✓'}</b><small>${r.missing > 0 ? 'งานที่ค้าง' : 'ไม่มีงานค้าง'}</small></div></div>
+    <ul>${d.tasks.map((t, i) => { const v = r.scores[i]; return `<li><span>${esc(t.name)} <small style="color:#6b7785">(เต็ม ${esc(fmt(t.max))})</small></span>
+      ${v === null || v === undefined ? '<span class="tag bad">ยังไม่ส่ง</span>' : `<b>${esc(fmt(v))}</b>`}</li>`; }).join('')}</ul>
+    ${miss.length ? `<div><b>งานที่ยังค้าง:</b> ${miss.map(t => esc(t.name)).join(', ')}</div>` : '<div class="tag ok">ส่งงานครบทุกชิ้นที่แสดง</div>'}
+    <div style="text-align:center;margin-top:14px"><button class="btn pri" id="cardClose">ปิด</button></div></div></div>`;
+  const close = () => { $('#sheetRoot').innerHTML = ''; };
+  $('#cardClose').onclick = close;
+  $('#ov').onclick = e => { if (e.target.id === 'ov') close(); };
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#sheetRoot').innerHTML = ''; });
+$('#q').oninput = drawTable;
+$('#fMiss').onclick = () => { onlyMiss = !onlyMiss; drawTable(); };
+$('#rf').onclick = load;
+window.addEventListener('hashchange', () => { token = getToken(); data = null; start(); });
+function start(){
+  token = getToken();
+  if (!token){ showMsg('bad', 'ลิงก์ไม่ถูกต้อง', 'ขอ QR ใหม่จากครู', false); return; }
+  if (!API_URL){ showMsg('bad', 'หน้านี้ยังไม่ได้ตั้งค่าการเชื่อมต่อ', 'แจ้งครูผู้สอน', false); return; }
+  load();
+}
+start();
+</script>
+</body>
+</html>
